@@ -20,5 +20,112 @@
           </geometry>
         </collision>
       </link>
+      <link name='caja_0_70_7_73'>
+        <pose>0.70 7.73 0.15 0 0 0</pose>
+        <visual name='caja_visual'>
+          <geometry>
+            <box>
+              <size>0.30 0.30 0.30</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.8 0.2 0.2 1</ambient>
+            <diffuse>0.9 0.1 0.1 1</diffuse>
+          </material>
+        </visual>
+        <collision name='caja_collision'>
+          <geometry>
+            <box>
+              <size>0.30 0.30 0.30</size>
+            </box>
+          </geometry>
+        </collision>
+      </link>
+
+      <link name='caja_1'>
+        <pose>0.70 7.73 0.15 0 0 0</pose>
+        <visual name='caja_visual'>
+          <geometry>
+            <box>
+              <size>0.30 0.30 0.30</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.8 0.2 0.2 1</ambient>
+            <diffuse>0.9 0.1 0.1 1</diffuse>
+          </material>
+        </visual>
+        <collision name='caja_collision'>
+          <geometry>
+            <box>
+              <size>0.30 0.30 0.30</size>
+            </box>
+          </geometry>
+        </collision>
+      </link>
+      <link name='caja_2'>
+        <pose>8.6 9.2 0.15 0 0 0</pose>
+        <visual name='caja_visual'>
+          <geometry>
+            <box>
+              <size>0.30 0.30 0.30</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.8 0.2 0.2 1</ambient>
+            <diffuse>0.9 0.1 0.1 1</diffuse>
+          </material>
+        </visual>
+        <collision name='caja_collision'>
+          <geometry>
+            <box>
+              <size>0.30 0.30 0.30</size>
+            </box>
+          </geometry>
+        </collision>
+      </link>
+      <link name='caja_3'>
+        <pose>7.3 5.0 0.15 0 0 0</pose>
+        <visual name='caja_visual'>
+          <geometry>
+            <box>
+              <size>0.30 0.30 0.30</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.8 0.2 0.2 1</ambient>
+            <diffuse>0.9 0.1 0.1 1</diffuse>
+          </material>
+        </visual>
+        <collision name='caja_collision'>
+          <geometry>
+            <box>
+              <size>0.30 0.30 0.30</size>
+            </box>
+          </geometry>
+        </collision>
+      </link>
+      <link name='caja_4'>
+        <pose>3.9 0.5 0.15 0 0 0</pose>
+        <visual name='caja_visual'>
+          <geometry>
+            <box>
+              <size>0.30 0.30 0.30</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.8 0.2 0.2 1</ambient>
+            <diffuse>0.9 0.1 0.1 1</diffuse>
+          </material>
+        </visual>
+        <collision name='caja_collision'>
+          <geometry>
+            <box>
+              <size>0.30 0.30 0.30</size>
+            </box>
+          </geometry>
+        </collision>
+      </link>
+
     </model>
 </sdf>

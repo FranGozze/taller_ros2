@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>taller_final</name>
+  <version>0.1.0</version>
+  <description>Exploracion del laberinto y deteccion de objetos para el trabajo final.</description>
+  <maintainer email="frangozze@example.com">FranGozze</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_python</buildtool_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>nav2_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>xacro</exec_depend>
+  <exec_depend>turtlebot3_description</exec_depend>
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

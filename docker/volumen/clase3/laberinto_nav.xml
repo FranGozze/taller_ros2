@@ -16,10 +16,6 @@
         </include>
     </timer>
 
-    <include file="$(find-pkg-share turtlebot3_gazebo)/launch/robot_state_publisher.launch.py">
-        <arg name="use_sim_time" value="true"/>
-    </include>
-
     <include file="$(find-pkg-share slam_toolbox)/launch/online_async_launch.py">
         <arg name="use_sim_time" value="true"/>
         <arg name="slam_params_file" value="/root/ros2_ws/volumen/clase3/slam_toolbox_laberinto.yaml"/>
@@ -36,9 +32,6 @@
           args="/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist">
         <remap from="/cmd_vel" to="/nav_cmd_vel"/>
     </node>
-
-    <!-- Watchdog activo: frena el robot en Gazebo cuando no hay navegacion activa -->
-    <executable cmd="python3 -u /root/ros2_ws/volumen/clase3/nav_watchdog.py" output="screen"/>
 
     <node pkg="rviz2" exec="rviz2" name="rviz_visualizator" if="$(var rviz)"
           args="-d $(find-pkg-share nav2_bringup)/rviz/nav2_default_view.rviz"/>

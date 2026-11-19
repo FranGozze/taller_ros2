@@ -18,7 +18,7 @@ RUN apt-get update && apt-get install -y \
 
 # Herramientas de Python y sistema
 RUN apt-get update && apt-get install -y \
-    python3-pip tree \
+    python3-pip python3-colcon-common-extensions tree \
     && rm -rf /var/lib/apt/lists/*
     
 # Configurar el entorno de ROS2
@@ -34,7 +34,11 @@ RUN echo "export GZ_SIM_RESOURCE_PATH=/opt/ros/jazzy/share/turtlebot3_gazebo/mod
 RUN echo "export GAZEBO_MODEL_PATH=/opt/ros/jazzy/share/turtlebot3_gazebo/models/:/root/ros2_ws/volumen/models" >> ~/.bashrc
 
 RUN echo "source /root/ros2_ws/volumen/ros2cd/roscd.sh" >> ~/.bashrc
+RUN echo "if [ -f /root/ros2_ws/install/setup.bash ]; then source /root/ros2_ws/install/setup.bash; fi" >> ~/.bashrc
 
 # Configurar el punto de entrada del contenedor
 WORKDIR /root
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+ENTRYPOINT ["/entrypoint.sh"]
 CMD ["bash"]
