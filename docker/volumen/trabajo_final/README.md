@@ -1,7 +1,7 @@
 # `taller_final`
 
 Paquete ROS 2 del trabajo final. El launch integra el mundo del laberinto
-existente, SLAM Toolbox, Nav2, el Burger con antena roja y los tres nodos
+existente, SLAM Toolbox, Nav2, el Burger vanilla y los tres nodos
 propios:
 
 - `detector`: detecta retornos aislados del lidar y publica JSON en

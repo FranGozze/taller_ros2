@@ -11,7 +11,6 @@ setup(
         ('share/' + package_name, ['package.xml']),
         ('share/' + package_name, ['README.md']),
         ('share/' + package_name + '/launch', ['launch/trabajo_final.launch.py']),
-        ('share/' + package_name + '/urdf', ['urdf/burger_antenna.urdf.xacro']),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
