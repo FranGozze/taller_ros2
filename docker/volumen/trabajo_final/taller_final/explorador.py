@@ -32,7 +32,7 @@ class Explorador(Node):
         self.exit_found = False
         self.infinite_rays = 0
         self.status_pub = self.create_publisher(String, '/estado_exploracion', 10)
-        self.create_subscription(String, '/objetos_detectados', self.report_callback, 10)
+        # self.create_subscription(String, '/objetos_detectados', self.report_callback, 10)
         self.create_subscription(Odometry, '/odom', self.odom_callback, 10)
         self.create_subscription(LaserScan, '/scan', self.scan_callback,
                                   qos_profile_sensor_data)

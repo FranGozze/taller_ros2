@@ -14,7 +14,7 @@ class Comparador(Node):
         self.pose = None
         self.result_pub = self.create_publisher(String, '/comparacion_objetos', 10)
         self.summary_pub = self.create_publisher(String, '/precision_detecciones', 10)
-        self.create_subscription(String, '/objetos_detectados', self.report_callback, 10)
+        # self.create_subscription(String, '/objetos_detectados', self.report_callback, 10)
         self.create_subscription(Odometry, '/odom', self.odom_callback, 10)
 
     def odom_callback(self, msg):
