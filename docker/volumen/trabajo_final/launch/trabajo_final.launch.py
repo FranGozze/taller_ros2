@@ -10,8 +10,12 @@ def generate_launch_description():
         DeclareLaunchArgument(
             'laberinto_launch',
             default_value='/root/ros2_ws/volumen/clase3/laberinto_nav.xml'),
+        DeclareLaunchArgument('nav2_log_level', default_value='warn'),
         IncludeLaunchDescription(
-            AnyLaunchDescriptionSource(LaunchConfiguration('laberinto_launch'))),
+            AnyLaunchDescriptionSource(LaunchConfiguration('laberinto_launch')),
+            launch_arguments={
+                'nav2_log_level': LaunchConfiguration('nav2_log_level'),
+            }.items()),
         Node(package='taller_final', executable='detector', output='screen'),
         Node(package='taller_final', executable='explorador', output='screen'),
         Node(package='taller_final', executable='comparador', output='screen'),

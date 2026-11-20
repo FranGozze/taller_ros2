@@ -1,6 +1,7 @@
 <launch>
     <arg name="gui" default="true"/>
     <arg name="rviz" default="true"/>
+    <arg name="nav2_log_level" default="warn"/>
 
     <include file="$(find-pkg-share ros_gz_sim)/launch/gz_sim.launch.py">
         <arg name="gz_args" value="-s -r -v 4 $(find-pkg-share turtlebot3_gazebo)/worlds/empty_world.world"/>    
@@ -31,6 +32,7 @@
         <set_remap from="/cmd_vel" to="/nav_cmd_vel"/>
         <include file="$(find-pkg-share nav2_bringup)/launch/navigation_launch.py">
             <arg name="use_sim_time" value="true"/>
+            <arg name="log_level" value="$(var nav2_log_level)"/>
         </include>
     </group>
     
