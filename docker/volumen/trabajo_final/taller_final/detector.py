@@ -32,7 +32,7 @@ class Detector(Node):
         self.last_report = None
         self.declare_parameter('map_frame', 'map')
         self.map_frame = self.get_parameter('map_frame').value
-        self.declare_parameter('radio_grupo', 0.50) # radio maximo para agrupar detecciones
+        self.declare_parameter('radio_grupo', 0.30) # radio maximo para agrupar detecciones
         self.declare_parameter('max_puntos', 150) # cantidad maxima de puntos que se guardan para un objeto candidato
         self.max_puntos = self.get_parameter('max_puntos').value
         self.declare_parameter('min_distance', 0.1) # distancia minima para considerar un retorno como valido
@@ -51,6 +51,7 @@ class Detector(Node):
         # self.timer_juntar = self.create_timer(5.0, self.juntar_candidatos)
         self.reportadas = [] # posiciones de objetos ya reportados
         self.candidates = [] # posiciones de objetos candidatos a reportar
+        self.markers = MarkerArray()
 
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self, spin_thread=True)
@@ -79,6 +80,7 @@ class Detector(Node):
         self.pose = msg.pose.pose
   
     def scan_callback(self, scan):
+        # Refactorizar luego: hacer todos los calculos en un for.
         transform = self.obtener_transform_a_map(scan.header.frame_id, scan.header.stamp)
         if transform is None:
             return
@@ -90,7 +92,11 @@ class Detector(Node):
         angulos = scan.angle_min + np.arange(n) * scan.angle_increment
 
         valid = np.isfinite(rangos) & (rangos > self.min_distance) & (rangos < self.max_distance)
-
+        
+        # intensidades = np.array(scan.intensities, dtype=np.float64)
+        # if any(intensidades >= 0.5):
+        #     self.get_logger().info('Intensidades detectadas en /scan, filtrando por intensidad >= 0.5')
+        # valid &= np.isfinite(intensidades) & (intensidades >= 0.5)
 
         xs_laser = rangos * np.cos(angulos)
         ys_laser = rangos * np.sin(angulos)
@@ -151,23 +157,50 @@ class Detector(Node):
         self.get_logger().info(f'Publicando {len(self.candidates)} candidatos a objeto detectado.')
         for g in self.candidates:
             g['cycles'] += 1
-            if g['cycles'] > 3:  # Si no se publica en 5 ciclos, se descarta
+            if g['cycles'] > 10:  # Si no se publica en 10 ciclos, se descarta
                 self.candidates.remove(g)
                 continue
-            if len(g['puntos']) < 10 or g['publicado']:
+            if g['cycles'] < 2:  # Esperar al menos 1 ciclo antes de publicar
+                continue
+
+            median = np.median(np.array(g['puntos']), axis=0)
+            if len(g['puntos']) < 10 or g['publicado'] or any(math.hypot(median[0] - r[0], median[1] - r[1]) < self.radio for r in self.reportadas):
                 continue
             min_point = min(g['puntos'], key=lambda p: (p[0], p[1]))
             max_point = max(g['puntos'], key=lambda p: (p[0], p[1]))
-            if math.hypot(max_point[0] - min_point[0], max_point[1] - min_point[1]) < self.radio:                
+            if math.hypot(median[0] - min_point[0], median[1] - min_point[1]) < self.radio and math.hypot(max_point[0] - median[0], max_point[1] - median[1]) < self.radio and math.hypot(max_point[0] - min_point[0], max_point[1] - min_point[1]) > self.radio:
+            # if math.hypot(max_point[0] - min_point[0], max_point[1] - min_point[1]) < self.radio:                
                 g['publicado'] = True
-                median = np.median(np.array(g['puntos']), axis=0)
+                self.reportadas.append(median)
                 candidate = Pose()
                 candidate.position.x = round(median[0], 3)
                 candidate.position.y = round(median[1], 3)
                 candidate.position.z = 0.0
                 candidate.orientation = Quaternion(w=1.0, x=0.0, y=0.0, z=0.0)
                 self.report_pub.publish(candidate)
+
+                marker = Marker()
+                marker.header.frame_id = self.map_frame
+                marker.header.stamp = self.get_clock().now().to_msg()
+                marker.ns = "detecciones"
+                marker.id = random.randint(0, 1000000)
+                marker.type = Marker.SPHERE
+                marker.action = Marker.ADD
+                marker.pose.position.x = candidate.position.x
+                marker.pose.position.y = candidate.position.y
+                marker.pose.position.z = 0.0
+                marker.pose.orientation = Quaternion(w=1.0, x=0.0, y=0.0, z=0.0)
+                marker.scale.x = 0.2
+                marker.scale.y = 0.2
+                marker.scale.z = 0.2
+                marker.color.a = 1.0
+                marker.color.r = 1.0
+                marker.color.g = 0.0
+                marker.color.b = 0.0
+                
+                self.markers.markers.append(marker)
                 # continue
+        self.visual_marker_pub.publish(self.markers)
         # if self.last_report is None or self.pose is None:
         #     return
         # objetos = PoseArray()

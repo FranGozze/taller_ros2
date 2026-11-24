@@ -3,9 +3,17 @@
     <arg name="rviz" default="true"/>
     <arg name="nav2_log_level" default="warn"/>
 
-    <include file="$(find-pkg-share ros_gz_sim)/launch/gz_sim.launch.py">
-        <arg name="gz_args" value="-s -r -v 4 $(find-pkg-share turtlebot3_gazebo)/worlds/empty_world.world"/>    
-    </include>
+    <group if="$(var gui)">
+        <include file="$(find-pkg-share ros_gz_sim)/launch/gz_sim.launch.py">
+            <arg name="gz_args" value="-r -v 4 $(find-pkg-share turtlebot3_gazebo)/worlds/empty_world.world"/>
+        </include>
+    </group>
+
+    <group unless="$(var gui)">
+        <include file="$(find-pkg-share ros_gz_sim)/launch/gz_sim.launch.py">
+            <arg name="gz_args" value="-s -r -v 4 $(find-pkg-share turtlebot3_gazebo)/worlds/empty_world.world"/>
+        </include>
+    </group>
 
     <node pkg="ros_gz_sim" exec="create" name="spawner_laberinto" output="screen" 
           args="-name laberinto -file /root/ros2_ws/volumen/models/laberinto/model.sdf -x 0.0 -y 0.0 -z 0.0"/>

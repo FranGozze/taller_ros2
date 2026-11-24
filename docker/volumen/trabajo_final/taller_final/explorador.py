@@ -17,6 +17,7 @@ from rclpy.qos import (
 )
 from sensor_msgs.msg import LaserScan
 from std_msgs.msg import String
+from geometry_msgs.msg import Pose, PoseArray, Quaternion
 
 
 class Explorador(Node):
@@ -32,7 +33,7 @@ class Explorador(Node):
         self.exit_found = False
         self.infinite_rays = 0
         self.status_pub = self.create_publisher(String, '/estado_exploracion', 10)
-        # self.create_subscription(String, '/objetos_detectados', self.report_callback, 10)
+        self.create_subscription(Pose, '/objetos_detectados', self.report_callback, 10)
         self.create_subscription(Odometry, '/odom', self.odom_callback, 10)
         self.create_subscription(LaserScan, '/scan', self.scan_callback,
                                   qos_profile_sensor_data)
@@ -81,11 +82,12 @@ class Explorador(Node):
             )
 
     def report_callback(self, msg):
-        try:
-            json.loads(msg.data)
-            self.detected += 1
-        except json.JSONDecodeError:
-            self.get_logger().warning('Reporte de objeto invalido ignorado')
+        return  # Deshabilitado temporalmente
+        # try:
+        #     json.loads(msg.data)
+        #     self.detected += 1
+        # except json.JSONDecodeError:
+        #     self.get_logger().warning('Reporte de objeto invalido ignorado')
 
     @staticmethod
     def euler_ypr(orientation):
@@ -111,7 +113,7 @@ class Explorador(Node):
             return
         if self.map_msg is None:
             return
-
+        # Si se detectó la salida, se publica el estado y no se hace nada más.
         if self.exit_found:
             self.status_pub.publish(String(data=json.dumps({
                 'estado': 'salida_encontrada',
@@ -120,7 +122,7 @@ class Explorador(Node):
             return
 
         roll, pitch, yaw = self.euler_ypr(self.pose.orientation)
-
+        # Si el robot esta muy inclinado, se detiene y no se mueve hasta que se enderece.
         if abs(roll) > 0.35 or abs(pitch) > 0.35:
             if self.goal_handle is not None:
                 self.goal_handle.cancel_goal_async()
@@ -133,6 +135,7 @@ class Explorador(Node):
             })))
             return
 
+        # Si hay un objetivo en curso, se espera a que termine o se cancele si tarda demasiado.
         now = self.get_clock().now().nanoseconds / 1e9
         if self.goal_handle is not None:
             if now - self.goal_started > 30.0:
@@ -143,6 +146,8 @@ class Explorador(Node):
                 self.current_goal = None
             return
 
+
+        # Se buscan fronteras. Si no hay ninguna, se publica el estado y se espera a que el mapa cambie.
         frontiers = self.find_frontiers()
         if not frontiers:
             self.status_pub.publish(String(data=json.dumps({
@@ -151,6 +156,7 @@ class Explorador(Node):
             })))
             return
 
+        # Se busca la frontera más cercana que no haya sido visitada y que esté a una distancia mínima del robot.
         robot = (self.pose.position.x, self.pose.position.y)
         candidates = [
             point for point in frontiers
@@ -206,6 +212,7 @@ class Explorador(Node):
         origin_x = grid.info.origin.position.x
         origin_y = grid.info.origin.position.y
 
+        # Se generan las celdas de frontera: celdas libres que tienen al menos un vecino desconocido.
         frontier_cells = set()
         for row in range(1, height - 1):
             for col in range(1, width - 1):
@@ -216,6 +223,7 @@ class Explorador(Node):
                        for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1))):
                     frontier_cells.add((row, col))
 
+        # Se agrupan las celdas de frontera en clusters conectados y se calcula la posición promedio de cada cluster.
         clusters = []
         while frontier_cells:
             start = frontier_cells.pop()
@@ -232,6 +240,7 @@ class Explorador(Node):
             if len(cluster) >= 3:
                 clusters.append(cluster)
 
+        # Se calcula la posición promedio de cada cluster y se devuelve como una lista de coordenadas (x, y) en el marco de referencia del mapa.
         frontiers = []
         for cluster in clusters:
             row = sum(cell[0] for cell in cluster) / len(cluster)
