@@ -3,10 +3,20 @@ from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
 from launch.launch_description_sources import AnyLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from launch_ros.substitutions import FindPackageShare
+from launch.substitutions import PathJoinSubstitution
 
 
 def generate_launch_description():
     return LaunchDescription([
+        DeclareLaunchArgument(
+            'comparador_params_file',
+            default_value=PathJoinSubstitution([
+                FindPackageShare('taller_final'),
+                'params',
+                'comparador.yaml',
+            ]),
+            description='Archivo de parametros del nodo comparador'),
         DeclareLaunchArgument(
             'laberinto_launch',
             default_value='/root/ros2_ws/volumen/clase3/laberinto_nav.xml'),
@@ -31,5 +41,9 @@ def generate_launch_description():
             }.items()),
         Node(package='taller_final', executable='detector', output='screen'),
         Node(package='taller_final', executable='explorador', output='screen'),
-        Node(package='taller_final', executable='comparador', output='screen'),
+            Node(
+                package='taller_final',
+                executable='comparador',
+                parameters=[LaunchConfiguration('comparador_params_file')],
+                output='screen'),
     ])

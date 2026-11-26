@@ -17,6 +17,7 @@ propios:
 Desde un workspace ROS 2:
 
 ```bash
+cd /root/ros2_ws
 colcon build --packages-select taller_final
 source install/setup.bash
 ros2 launch taller_final trabajo_final.launch.py
@@ -24,3 +25,32 @@ ros2 launch taller_final trabajo_final.launch.py
 
 El argumento `laberinto_launch` permite reemplazar la ruta del launch de
 simulación si el volumen no está montado en `/root/ros2_ws`.
+
+El nodo `comparador` carga sus poses esperadas desde
+`params/comparador.yaml`. El archivo debe usar el nombre del nodo
+`comparador_objetos`; cada pose se escribe como una cadena con coordenadas
+`[x, y]` o `[x, y, z]`:
+
+```yaml
+comparador_objetos:
+  ros__parameters:
+    poses:
+      - "[1.0, 2.0]"
+      - "[3.0, 4.0]"
+    tolerance: 0.10
+```
+
+Edita la lista en ese archivo antes de lanzar, o indica otro archivo con el
+argumento `comparador_params_file`:
+
+```bash
+ros2 launch taller_final trabajo_final.launch.py \
+  comparador_params_file:=/ruta/a/comparador.yaml
+```
+
+Por defecto se lanzan Gazebo y RViz. Para ejecutar sin las interfaces
+gráficas:
+
+```bash
+ros2 launch taller_final trabajo_final.launch.py gui:=false rviz:=false
+```
